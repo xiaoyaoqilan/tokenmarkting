@@ -1,12 +1,12 @@
 <template>
-  <div lang="zh-CN" class="resources-shell min-h-screen bg-gray-50 text-slate-950 dark:bg-dark-950 dark:text-white">
-    <aside class="resources-rail border-slate-200 bg-white dark:border-dark-800 dark:bg-dark-900">
+  <div :lang="isDocs || isChinese ? 'zh-CN' : 'en'" class="resources-shell min-h-screen bg-gray-50 text-slate-950 dark:bg-dark-950 dark:text-white" :class="isDocs ? 'docs-workbench' : 'about-edition'">
+    <aside v-if="isDocs" class="resources-rail docs-rail">
       <header class="resources-brand flex flex-wrap items-center justify-between gap-2">
         <RouterLink to="/home" class="flex min-w-0 items-center gap-2.5 text-sm font-semibold sm:text-base">
           <img :src="siteLogo || '/logo.svg'" alt="" class="h-8 w-8 shrink-0 rounded-lg" />
           <span class="truncate">{{ siteName }}</span>
         </RouterLink>
-        <RouterLink :to="consolePath" class="shrink-0 rounded-lg bg-primary-700 px-3 py-2 text-sm font-semibold text-white hover:bg-primary-800 dark:bg-primary-600 dark:hover:bg-primary-500">
+        <RouterLink :to="consolePath" class="resource-primary shrink-0">
           {{ authStore.isAuthenticated ? '控制台' : '登录' }}
         </RouterLink>
       </header>
@@ -27,6 +27,7 @@
 
       <nav
         id="resources-directory"
+        data-docs-directory
         :class="{ 'resources-directory-open': directoryOpen }"
         aria-label="页面目录"
         class="resources-directory space-y-4 text-sm text-slate-600 dark:text-dark-200"
@@ -35,83 +36,107 @@
           <h2 class="px-2.5 py-1.5 text-xs font-semibold text-slate-500 dark:text-dark-400">{{ group.label }}</h2>
           <ul class="space-y-0.5">
             <li v-for="section in group.entries" :key="section.id">
-              <a
-                :href="'#' + section.id"
+              <RouterLink
+                :to="{ path: route.path, hash: '#' + section.id }"
                 :aria-current="route.hash === '#' + section.id ? 'location' : undefined"
                 class="block rounded-lg px-2.5 py-2 font-medium hover:bg-primary-50 hover:text-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600 aria-[current=location]:bg-primary-50 aria-[current=location]:text-primary-800 dark:hover:bg-dark-800 dark:hover:text-primary-300 dark:aria-[current=location]:bg-dark-800 dark:aria-[current=location]:text-primary-300"
                 @click="directoryOpen = false"
-              >{{ section.label }}</a>
+              >{{ section.label }}</RouterLink>
             </li>
           </ul>
         </section>
       </nav>
     </aside>
+    <header v-else class="about-chrome">
+      <RouterLink to="/home" class="about-wordmark">
+        <img :src="siteLogo || '/logo.svg'" alt="" class="h-8 w-8 shrink-0 rounded-lg" />
+        <span class="truncate">{{ siteName }}</span>
+      </RouterLink>
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <SiteResourcesNav compact />
+        <RouterLink :to="consolePath" class="resource-primary">
+          {{ authStore.isAuthenticated ? t('home.dashboard') : t('home.login') }}
+        </RouterLink>
+      </div>
+    </header>
 
     <main id="resources-main" class="resources-main min-w-0 px-4 py-8 sm:px-8 sm:py-10">
-      <article class="mx-auto w-full max-w-3xl space-y-7">
+      <article class="mx-auto w-full" :class="isDocs ? 'docs-article max-w-4xl' : 'about-article max-w-5xl'">
       <template v-if="isDocs">
-        <section class="resource-hero space-y-5 rounded-2xl bg-gray-100 px-5 py-7 text-gray-950 dark:bg-dark-800 dark:text-white sm:px-8 sm:py-9">
-          <div>
-            <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">接入文档</h1>
-            <p class="mt-3 max-w-[29rem] text-sm leading-7 text-gray-600 dark:text-dark-200 sm:text-base">
-              从创建 API Key 到发送第一条请求，几步接入本站的模型接口。
-            </p>
-          </div>
-          <div class="min-w-0 rounded-xl border border-gray-300/90 bg-white/70 dark:border-dark-600 dark:bg-dark-950/40 px-4 py-3">
-            <div class="flex items-center justify-between gap-3">
-              <span class="text-sm font-medium text-gray-700 dark:text-dark-200">API 地址</span>
-              <button type="button" class="rounded-md px-2 py-1 text-sm font-medium text-primary-800 hover:bg-primary-100 dark:text-primary-200 dark:hover:bg-dark-700" @click="copy(apiBase, 'address')">
-                {{ copyState === 'address' ? '已复制' : '复制地址' }}
-              </button>
-            </div>
-            <code class="mt-1 block break-all text-sm text-gray-900 dark:text-white">{{ apiBase }}</code>
-          </div>
+        <section class="docs-masthead" aria-labelledby="docs-title">
+          <p class="docs-eyebrow"><Icon name="book" size="sm" aria-hidden="true" /> 开发者文档</p>
+          <h1 id="docs-title">接入文档</h1>
+          <p>选择你正在用的工具，或从创建密钥开始，发出第一条请求。</p>
         </section>
 
-        <section id="quickstart" class="scroll-mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-dark-800 dark:bg-dark-900">
-          <h2 class="text-xl font-bold">快速开始</h2>
-          <ol class="mt-5 space-y-2">
-            <li v-for="(step, index) in steps" :key="step.title" class="flex items-start gap-3 rounded-xl bg-slate-50 p-4 dark:bg-dark-800">
-              <span class="inline-grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary-100 text-xs font-bold text-primary-800 dark:bg-primary-900 dark:text-primary-200">{{ index + 1 }}</span>
+        <section class="docs-tool-section" aria-labelledby="docs-tool-heading">
+          <h2 id="docs-tool-heading">你想接入什么？</h2>
+          <nav class="docs-tool-grid" aria-label="按工具选择教程">
+            <RouterLink v-for="item in quickGuides" :key="item.id" :to="{ path: '/docs', hash: '#' + item.id }" class="docs-tool-link">
+              <span class="docs-tool-icon"><Icon :name="item.icon" size="md" aria-hidden="true" /></span>
+              <span class="docs-tool-copy">
+                <span>{{ item.title }}</span><small>{{ item.summary }}</small>
+              </span>
+              <Icon name="arrowRight" size="sm" class="docs-tool-arrow" aria-hidden="true" />
+            </RouterLink>
+          </nav>
+        </section>
+
+        <section class="docs-endpoint" aria-label="API 地址">
+          <div class="min-w-0">
+            <h2>API 地址</h2>
+            <code>{{ apiBase }}</code>
+          </div>
+          <DaylightCopyButton :value="apiBase" label="复制地址" />
+        </section>
+
+        <section id="quickstart" class="docs-reading-section scroll-mt-8">
+          <h2 class="text-xl font-semibold">第一次接入？</h2>
+          <ol class="docs-step-list">
+            <li v-for="(step, index) in steps" :key="step.title">
+              <span class="docs-step-number" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
               <div class="min-w-0">
                 <h3 class="text-sm font-semibold">{{ step.title }}</h3>
                 <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-dark-300">{{ step.body }}</p>
               </div>
             </li>
           </ol>
-          <RouterLink to="/keys" class="mt-5 inline-flex rounded-lg bg-primary-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-800">
-            管理 API Key
-          </RouterLink>
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <RouterLink to="/keys" class="resource-primary">
+              {{ authStore.isAuthenticated ? '创建或管理密钥' : '登录后创建密钥' }}
+            </RouterLink>
+            <RouterLink :to="{ path: '/docs', hash: '#example' }" class="resource-next">
+              已有密钥，去看请求示例 <Icon name="arrowRight" size="sm" aria-hidden="true" />
+            </RouterLink>
+          </div>
         </section>
 
-        <section id="example" class="scroll-mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-dark-800 dark:bg-dark-900">
+        <section id="example" class="docs-reading-section scroll-mt-8">
           <h2 class="text-xl font-bold">发送测试请求</h2>
           <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-dark-300">
             在你的终端设置 <code>SUB2API_KEY</code>，再把示例中的 <code>YOUR_MODEL_ID</code> 换成模型列表里列出的 ID。
           </p>
-          <div class="mt-4 overflow-hidden rounded-xl bg-slate-950 text-slate-100">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
+          <div class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-800 dark:border-dark-700 dark:bg-dark-950 dark:text-dark-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-dark-700 px-3 py-2">
               <div class="flex gap-1" role="group" aria-label="示例终端">
                 <button v-for="shell in shells" :key="shell" type="button" :aria-pressed="selectedShell === shell"
-                  :class="selectedShell === shell ? 'bg-white/15 text-white' : 'text-slate-300 hover:text-white'"
+                  :class="selectedShell === shell ? 'text-primary-800 ring-1 ring-primary-200 dark:bg-white/15 dark:text-white dark:ring-dark-700' : 'text-slate-600 hover:text-primary-800 dark:text-dark-300 dark:hover:text-white'"
                   class="rounded-md px-2.5 py-1.5 text-xs font-medium" @click="selectedShell = shell">{{ shell }}</button>
               </div>
-              <button type="button" class="rounded-md px-2.5 py-1.5 text-xs font-medium text-primary-200 hover:bg-white/10" @click="copy(example, 'example')">
-                {{ copyState === 'example' ? '已复制' : '复制示例' }}
-              </button>
+              <DaylightCopyButton :value="example" label="复制示例" contrast />
             </div>
             <pre class="overflow-x-auto px-4 py-4 text-xs leading-6 sm:text-sm"><code>{{ example }}</code></pre>
           </div>
         </section>
 
-        <section id="model-groups" class="scroll-mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-dark-800 dark:bg-dark-900">
+        <section id="model-groups" class="docs-reading-section scroll-mt-8">
           <h2 class="text-xl font-bold">模型与分组</h2>
           <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-dark-300">
             在 API Keys 页面选择密钥所属分组。用同一把密钥查 <code>GET /v1/models</code>，把返回的精确模型 ID 填入客户端。
             切换客户端时，同时核对分组和接口协议。
           </p>
           <dl class="mt-4 grid gap-3 sm:grid-cols-2">
-            <div v-for="endpoint in clientEndpoints" :key="endpoint.client" class="min-w-0 rounded-xl bg-slate-50 p-4 dark:bg-dark-800">
+            <div v-for="endpoint in clientEndpoints" :key="endpoint.client" class="min-w-0 rounded-xl bg-white border border-slate-200 dark:border-dark-700 p-4 dark:bg-dark-800">
               <dt class="text-sm font-semibold">{{ endpoint.client }}</dt>
               <dd class="mt-1 break-all font-mono text-sm text-primary-700 dark:text-primary-300">{{ endpoint.url }}</dd>
               <dd class="mt-2 text-xs leading-5 text-slate-600 dark:text-dark-300">{{ endpoint.request }}</dd>
@@ -120,19 +145,16 @@
         </section>
 
         <section v-for="guide in clientGuides" :id="guide.id" :key="guide.id"
-          class="scroll-mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-dark-800 dark:bg-dark-900">
+          class="docs-reading-section scroll-mt-8">
           <h2 class="text-xl font-bold">{{ guide.title }}</h2>
           <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-dark-300">{{ guide.intro }}</p>
           <div v-for="(step, index) in guide.steps" :key="step.title" class="mt-6">
             <h3 class="text-sm font-semibold">{{ index + 1 }}. {{ step.title }}</h3>
             <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-dark-300">{{ step.body }}</p>
-            <div v-if="step.code" class="mt-3 overflow-hidden rounded-xl bg-slate-950 text-slate-100">
-              <div class="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2">
-                <span class="text-xs font-medium text-slate-300">{{ step.language }}</span>
-                <button type="button" class="rounded-md px-2 py-1 text-xs font-medium text-primary-200 hover:bg-white/10"
-                  @click="copy(step.code, guide.id + '-' + index)">
-                  {{ copyState === guide.id + '-' + index ? '已复制' : '复制命令' }}
-                </button>
+            <div v-if="step.code" class="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-800 dark:border-dark-700 dark:bg-dark-950 dark:text-dark-100">
+              <div class="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-dark-700 px-4 py-2">
+                <span class="text-xs font-medium text-slate-600 dark:text-dark-300">{{ step.language }}</span>
+                <DaylightCopyButton :value="step.code" label="复制命令" contrast />
               </div>
               <pre class="overflow-x-auto px-4 py-3 text-xs leading-6 sm:text-sm"><code>{{ step.code }}</code></pre>
             </div>
@@ -146,7 +168,7 @@
           </a>
         </section>
 
-        <section id="errors" class="scroll-mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-dark-800 dark:bg-dark-900">
+        <section id="errors" class="docs-reading-section scroll-mt-8">
           <h2 class="text-xl font-bold">常见问题</h2>
           <dl class="mt-3 divide-y divide-slate-100 dark:divide-dark-800">
             <div v-for="error in errors" :key="error.code" class="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 py-3 text-sm">
@@ -161,22 +183,35 @@
       </template>
 
       <template v-else>
-        <section id="overview" class="resource-hero scroll-mt-8 rounded-2xl bg-gray-100 px-6 py-10 text-gray-950 dark:bg-dark-800 dark:text-white sm:px-9 sm:py-14">
-          <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">关于 {{ siteName }}</h1>
-          <p class="mt-4 max-w-xl text-base leading-8 text-emerald-50/85">
-            本站基于 Sub2API，提供统一的模型 API 入口。你可以在控制台创建密钥、查看用量，并将可用模型接入自己的工具或应用。
-          </p>
+        <section id="overview" class="about-letter scroll-mt-8">
+          <div>
+            <p class="about-kicker">{{ aboutCopy.kicker }} <span aria-hidden="true">/</span> {{ siteName }}</p>
+            <h1>{{ aboutCopy.title }}</h1>
+            <p class="about-lead">{{ aboutCopy.lead }}</p>
+            <RouterLink to="/docs" class="resource-primary mt-5">
+              {{ aboutCopy.docs }} <Icon name="arrowRight" size="sm" class="ml-1.5" aria-hidden="true" />
+            </RouterLink>
+          </div>
+          <aside class="about-sidebar" :aria-label="aboutCopy.scope">
+            <span class="about-sidebar-label">{{ aboutCopy.scope }}</span>
+            <p>{{ aboutCopy.detail }}</p>
+          </aside>
         </section>
-        <section id="features" aria-label="站点功能" class="scroll-mt-8 space-y-4">
-          <section v-for="item in aboutCards" :key="item.title" class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-dark-800 dark:bg-dark-900">
-            <Icon :name="item.icon" size="md" class="text-primary-700 dark:text-primary-300" />
-            <h2 class="mt-3 text-lg font-semibold">{{ item.title }}</h2>
-            <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-dark-300">{{ item.body }}</p>
-            <RouterLink :to="item.to" class="mt-4 inline-flex text-sm font-semibold text-primary-700 hover:underline dark:text-primary-300">{{ item.link }}</RouterLink>
+
+        <section id="features" class="about-index scroll-mt-8" :aria-label="aboutCopy.features">
+          <h2>{{ aboutCopy.features }}</h2>
+          <section v-for="(item, index) in aboutCards" :key="item.title" class="about-row">
+            <span class="about-number" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+            <div>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.body }}</p>
+            </div>
+            <RouterLink :to="item.to" class="resource-next">
+              {{ item.link }} <Icon name="arrowRight" size="sm" aria-hidden="true" />
+            </RouterLink>
           </section>
         </section>
       </template>
-      <p v-if="copyState === 'failed'" role="status" class="mt-4 text-sm text-red-700 dark:text-red-300">浏览器未允许访问剪贴板，可以选中文字后手动复制。</p>
       </article>
     </main>
   </div>
@@ -185,8 +220,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'
 import SiteResourcesNav from '@/components/layout/SiteResourcesNav.vue'
+import DaylightCopyButton from '@/components/common/DaylightCopyButton.vue'
 import { useAppStore, useAuthStore } from '@/stores'
 import { sanitizeUrl } from '@/utils/url'
 
@@ -194,6 +231,8 @@ const appStore = useAppStore()
 const authStore = useAuthStore()
 const route = useRoute()
 const isDocs = computed(() => route.name === 'SiteDocs')
+const { t, locale } = useI18n()
+const isChinese = computed(() => locale.value.startsWith('zh'))
 const siteName = computed(() => appStore.siteName || 'Sub2API')
 const siteLogo = computed(() => sanitizeUrl(appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true }))
 const externalDocs = computed(() => sanitizeUrl(appStore.docUrl || ''))
@@ -202,12 +241,16 @@ const siteOrigin = window.location.origin
 const apiBase = siteOrigin + '/v1'
 const shells = ['PowerShell', 'macOS / Linux'] as const
 const selectedShell = ref<(typeof shells)[number]>('PowerShell')
-const copyState = ref<string | null>(null)
+const quickGuides = [
+  { id: 'codex', title: 'Codex', summary: '设置接口地址与密钥', icon: 'terminal' as const },
+  { id: 'claude-code-windows', title: 'Claude Code', summary: 'Windows 安装与配置', icon: 'sparkles' as const },
+  { id: 'example', title: '直接调用 API', summary: '从可复制的请求示例开始', icon: 'link' as const },
+]
 
 const directoryOpen = ref(false)
 const docGroups = [
   { label: '开始使用', entries: [
-    { id: 'quickstart', label: '快速开始' },
+    { id: 'quickstart', label: '第一次接入' },
     { id: 'example', label: '请求示例' },
     { id: 'model-groups', label: '模型与分组' },
   ] },
@@ -217,13 +260,7 @@ const docGroups = [
   ] },
   { label: '帮助', entries: [{ id: 'errors', label: '常见问题' }] },
 ]
-const aboutGroups = [
-  { label: '关于本站', entries: [
-    { id: 'overview', label: '站点概览' },
-    { id: 'features', label: '站点功能' },
-  ] },
-]
-const directoryGroups = computed(() => isDocs.value ? docGroups : aboutGroups)
+const directoryGroups = docGroups
 
 watch(isDocs, () => { directoryOpen.value = false })
 const steps = [
@@ -237,10 +274,30 @@ const errors = [
   { code: '429', help: '检查请求频率和并发限制，稍后再试。' },
   { code: '503', help: '所选分组可能没有可用渠道。换一个可用模型，或联系站点管理员。' },
 ]
-const aboutCards = [
-  { title: '接入你的工具', body: '通过 OpenAI 兼容接口连接客户端或应用。可用模型与接口取决于管理员配置的渠道和你的密钥分组。', icon: 'terminal' as const, to: '/docs', link: '查看接入文档' },
-  { title: '管理密钥与用量', body: '为不同应用创建独立密钥，在控制台查看请求用量。密钥泄露后应及时停用并重新创建。', icon: 'infoCircle' as const, to: '/usage', link: '查看用量记录' },
-]
+const aboutCopy = computed(() => isChinese.value ? {
+  kicker: '关于本站',
+  title: '让 AI 工具更容易接入。',
+  lead: '本站基于 Sub2API，把模型接口、密钥和用量放在一个地方。你可以从熟悉的工具开始，不用先研究整个后台。',
+  docs: '阅读接入文档',
+  scope: '开始前',
+  detail: '实际可用的模型与接口，以你的账户分组和站点配置为准。',
+  features: '在这里，你可以做什么',
+} : {
+  kicker: 'About',
+  title: 'A simpler way to connect your AI tools.',
+  lead: 'This site uses Sub2API to bring model endpoints, API keys, and usage into one place. Start with a tool you already know.',
+  docs: 'Read the setup guide',
+  scope: 'Before you start',
+  detail: 'Available models and endpoints depend on your account group and the site configuration.',
+  features: 'What you can do here',
+})
+const aboutCards = computed(() => isChinese.value ? [
+  { title: '接入你的工具', body: '先查看 Codex、Claude Code 或 HTTP API 的教程，再按账户分组选择可用模型。', to: '/docs', link: '查看教程' },
+  { title: '管理密钥和用量', body: '为不同应用创建独立密钥，用量可以在控制台查看。密钥泄露后应及时停用并重新创建。', to: '/usage', link: '查看用量' },
+] : [
+  { title: 'Connect your tools', body: 'Follow the Codex, Claude Code, or HTTP API guide, then select a model available to your group.', to: '/docs', link: 'Browse guides' },
+  { title: 'Manage keys and usage', body: 'Use separate keys for different apps and review usage in the console. Revoke and replace any key that was exposed.', to: '/usage', link: 'Review usage' },
+])
 
 const clientEndpoints = [
   { client: 'Codex / OpenAI 兼容客户端', url: apiBase, request: 'Codex 使用 Responses 接口。兼容聊天客户端可按分组使用 Chat Completions。' },
@@ -338,23 +395,24 @@ const example = computed(() => selectedShell.value === 'PowerShell'
     '  -d \'{"model":"YOUR_MODEL_ID","messages":[{"role":"user","content":"Hello"}]}\'',
   ].join('\n'))
 
-async function copy(value: string, target: string) {
-  try {
-    await navigator.clipboard.writeText(value)
-    copyState.value = target
-  } catch {
-    copyState.value = 'failed'
-  }
-}
-
 onMounted(() => {
   void appStore.fetchPublicSettings()
 })
 </script>
 
 <style scoped>
+.resources-shell { background-image: var(--site-daylight-canvas); }
+/* White is exclusive to the documentation route; About retains its previous surface. */
+:global(html:not(.dark) .resources-shell:not(.about-edition)) {
+  background: #fff;
+  --site-daylight-panel: #fff;
+  --site-sage-card: #fff;
+  --site-sage-surface: #fff;
+}
 .resources-rail {
   border-bottom-width: 1px;
+  border-color: var(--site-sage-outline);
+  background: var(--site-sage-card);
   padding: 0.75rem 1rem;
 }
 
@@ -376,7 +434,7 @@ onMounted(() => {
 }
 
 @media (min-width: 981px) {
-  .resources-shell {
+  .resources-shell:not(.about-edition) {
     display: grid;
     grid-template-columns: 290px minmax(0, 1fr);
     align-items: start;
@@ -408,6 +466,120 @@ onMounted(() => {
 }
 
 .resource-hero {
-  background-image: var(--site-warm-wash);
+  border: 1px solid var(--site-sage-outline);
+  background: var(--site-daylight-panel);
+  color: var(--site-sage-ink);
+}
+.resource-eyebrow {
+  @apply inline-flex min-h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium;
+  background: var(--site-sage-card);
+  color: var(--site-sage-heading);
+}
+.resource-primary {
+  @apply inline-flex min-h-10 items-center justify-center rounded-full bg-primary-700 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700;
+}
+.resource-next {
+  @apply inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700;
+  color: var(--site-sage-heading);
+}
+.resource-shortcuts { @apply grid gap-2 sm:grid-cols-3; }
+.resource-shortcut {
+  @apply flex min-h-11 items-center gap-2 rounded-[1.15rem] border px-2.5 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700;
+  color: var(--site-sage-ink);
+  background: var(--site-sage-card);
+  border-color: var(--site-sage-outline);
+}
+.resource-shortcut:hover { border-color: var(--site-sage-heading); }
+.resource-shortcut-icon {
+  @apply grid h-7 w-7 shrink-0 place-items-center rounded-xl;
+  background: var(--site-sage-surface);
+  color: var(--site-sage-heading);
+}
+.about-chrome { @apply mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-8; }
+.about-wordmark { @apply flex min-w-0 items-center gap-2.5 text-sm font-semibold sm:text-base; }
+.about-letter {
+  @apply grid items-end gap-6 rounded-[1.9rem] px-5 py-9 sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-12;
+  background: var(--site-daylight-panel);
+  color: var(--site-sage-ink);
+}
+.about-kicker { @apply text-xs font-semibold tracking-wide; color: var(--site-sage-heading); }
+.about-kicker span { @apply mx-1 opacity-50; }
+.about-letter h1 { @apply mt-4 max-w-[20ch] text-[clamp(2rem,5vw,3.4rem)] font-semibold leading-tight tracking-tight; text-wrap: balance; }
+.about-lead { @apply mt-4 max-w-xl text-sm leading-relaxed sm:text-base; color: var(--site-sage-muted); }
+.about-sidebar {
+  @apply max-w-sm border-l pl-4;
+  border-color: var(--site-sage-outline);
+  color: var(--site-sage-muted);
+}
+.about-sidebar-label { @apply text-sm font-semibold; color: var(--site-sage-heading); }
+.about-sidebar p { @apply mt-2 text-sm leading-relaxed; }
+.about-index { @apply mx-auto mt-8 max-w-4xl px-1 sm:mt-11 sm:px-5; }
+.about-index h2 { @apply mb-3 text-lg font-semibold tracking-tight sm:text-xl; }
+.about-row {
+  @apply grid grid-cols-[2.1rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 border-t px-0 py-4 sm:grid-cols-[2.55rem_minmax(0,1fr)_auto] sm:items-center sm:gap-x-4;
+  border-color: var(--site-sage-outline);
+}
+.about-row h3 { @apply text-sm font-semibold sm:text-base; }
+.about-row p { @apply mt-1 text-sm leading-relaxed; color: var(--site-sage-muted); }
+.about-row .resource-next { @apply col-start-2 justify-self-start px-0 sm:col-start-3 sm:px-3; }
+.about-number {
+  @apply grid h-8 w-8 place-items-center rounded-xl font-mono text-xs tabular-nums;
+  background: var(--site-sage-surface);
+  color: var(--site-sage-heading);
+}
+/* Documentation workbench – scoped to /docs. */
+.docs-article { padding-bottom: 3rem; }
+.docs-masthead { @apply pb-7 pt-2 sm:pb-9 sm:pt-4; }
+.docs-eyebrow { @apply inline-flex items-center gap-1.5 text-xs font-semibold; color: var(--site-sage-heading); }
+.docs-masthead h1 { @apply mt-2 text-[clamp(2.1rem,5vw,3.4rem)] font-semibold leading-tight tracking-tight; color: var(--site-sage-ink); }
+.docs-masthead > p:last-child { @apply mt-3 max-w-xl text-sm leading-relaxed sm:text-base; color: var(--site-sage-muted); }
+.docs-tool-section h2 { @apply mb-3 text-base font-semibold; color: var(--site-sage-ink); }
+.docs-tool-grid { @apply grid gap-2.5; }
+.docs-tool-link {
+  @apply flex min-h-[4.4rem] min-w-0 items-center gap-2.5 rounded-[1.15rem] border px-3 py-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700;
+  border-color: var(--site-sage-outline);
+  background: var(--site-sage-card);
+  color: var(--site-sage-ink);
+}
+.docs-tool-link:hover { border-color: var(--site-sage-heading); box-shadow: var(--site-card-shadow); }
+.docs-tool-icon {
+  @apply grid h-8 w-8 shrink-0 place-items-center rounded-lg border;
+  border-color: var(--site-sage-outline);
+  color: var(--site-sage-heading);
+}
+.docs-tool-copy { @apply min-w-0 flex-1 font-semibold; }
+.docs-tool-copy small { @apply mt-1 block text-xs font-normal leading-snug; color: var(--site-sage-muted); }
+.docs-tool-arrow { @apply shrink-0; color: var(--site-sage-heading); }
+.docs-endpoint {
+  @apply mb-7 mt-5 flex min-w-0 flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-xl border px-4 py-3;
+  background: var(--site-sage-card);
+  border-color: var(--site-sage-outline);
+}
+.docs-endpoint h2 { @apply text-xs font-semibold; color: var(--site-sage-muted); }
+.docs-endpoint code { @apply mt-1 block break-all text-sm; color: var(--site-sage-ink); }
+.docs-reading-section {
+  @apply mt-7 border-t pb-2 pt-6 sm:mt-8 sm:pt-7;
+  border-color: var(--site-sage-outline);
+}
+.docs-step-list { @apply mt-3; }
+.docs-step-list li { @apply flex gap-3 border-b py-3 last:border-b-0; border-color: var(--site-sage-outline); }
+.docs-step-number {
+  @apply grid h-7 w-8 shrink-0 place-items-center rounded-lg border font-mono text-xs font-semibold;
+  color: var(--site-sage-heading);
+  border-color: var(--site-sage-outline);
+}
+@media (min-width: 980px) { .docs-workbench.resources-shell { grid-template-columns: 240px minmax(0, 1fr); } }
+@media (min-width: 880px) and (max-width: 980px) {
+  .docs-workbench.resources-shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: start; }
+  .docs-workbench .docs-rail { position: sticky; top: 0; height: 100dvh; overflow-y: auto; border-right-width: 1px; border-bottom-width: 0; }
+  .docs-workbench .resources-directory { display: block; margin-top: 1.15rem; }
+  .docs-workbench .resources-menu-toggle { display: none; }
+}
+.docs-tool-section { container-type: inline-size; }
+@container (min-width: 35rem) { .docs-tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 879px) {
+  .docs-rail { position: sticky; top: 0; z-index: 20; }
+  .docs-rail .resources-directory { max-height: min(48vh, 23rem); overflow-y: auto; }
+  .docs-workbench .docs-reading-section { scroll-margin-top: 8.25rem; }
 }
 </style>

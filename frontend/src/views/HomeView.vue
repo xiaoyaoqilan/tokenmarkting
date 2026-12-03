@@ -85,7 +85,7 @@
   <!-- Default Home Page -->
   <div v-else class="landing-shell">
     <header class="landing-header">
-      <nav class="landing-nav" :aria-label="isChinese ? '主导航' : 'Main navigation'">
+      <nav class="landing-nav" :aria-label="t('home.setupNav.main')">
         <RouterLink to="/home" class="landing-wordmark">
           <img :src="siteLogo || '/logo.svg'" alt="" width="40" height="40" />
           <span>{{ siteName }}</span>
@@ -105,7 +105,7 @@
           <button type="button" class="landing-icon" :aria-label="themeLabel" :title="themeLabel" @click="toggleTheme">
             <Icon :name="isDark ? 'sun' : 'moon'" size="sm" aria-hidden="true" />
           </button>
-          <LocaleSwitcher class="hidden sm:inline-flex" />
+          <LocaleSwitcher class="shrink-0" />
           <RouterLink v-if="isAuthenticated" :to="dashboardPath" class="landing-action-primary">
             {{ t('home.dashboard') }}
           </RouterLink>
@@ -122,49 +122,44 @@
     </header>
 
     <main class="landing-main">
-      <section class="landing-hero" aria-labelledby="landing-title">
-        <div class="landing-brand">
-          <img
-            :src="siteLogo || '/logo.svg'"
-            alt=""
-            width="104"
-            height="104"
-            fetchpriority="high"
-            class="landing-hero-logo"
-          />
-          <span>{{ siteName }}</span>
+      <section class="landing-hero sage-hero morning-hero quiet-daylight" aria-labelledby="landing-title">
+        <div class="landing-kicker">
+          <Icon name="sun" size="sm" aria-hidden="true" />
+          {{ t('home.setupHero.eyebrow') }}
         </div>
-        <h1 id="landing-title">{{ t('home.heroSubtitle') }}</h1>
-        <p>{{ siteSubtitle }}</p>
+        <h1 id="landing-title">
+          {{ t('home.setupHero.title') }}
+        </h1>
+        <p>{{ t('home.setupHero.description') }}</p>
+        <div class="landing-start-actions">
+          <button type="button" class="landing-start-primary sage-cta" @click="chooseGuide" aria-controls="landing-quick-guides">
+            {{ t('home.setupHero.action') }}
+            <span class="sage-cta-arrow"><Icon name="arrowRight" size="sm" aria-hidden="true" /></span>
+          </button>
+          <RouterLink to="/docs" class="morning-docs">{{ t('home.setupHero.docs') }}</RouterLink>
+        </div>
       </section>
 
-      <section class="landing-card-row" :aria-label="isChinese ? '模型接入' : 'Model access'">
-        <article v-for="provider in providers" :key="provider.name" class="landing-provider">
-          <div class="min-w-0">
-            <h2>{{ provider.name }}</h2>
-            <p>{{ provider.description }}</p>
-          </div>
-          <div :class="['landing-provider-symbol', 'landing-symbol-' + provider.tone]" aria-hidden="true">
-            <Icon :name="provider.icon" size="xl" />
-          </div>
-        </article>
-      </section>
-
-      <section class="landing-features" :aria-label="isChinese ? '平台功能' : 'Gateway features'">
-        <article v-for="feature in features" :key="feature.name">
-          <span class="landing-feature-symbol"><Icon :name="feature.icon" size="md" aria-hidden="true" /></span>
-          <h2>{{ feature.name }}</h2>
-          <p>{{ feature.description }}</p>
-        </article>
+      <section ref="guideSection" id="landing-quick-guides" class="landing-access" :aria-label="t('home.setupNav.guides')">
+        <div class="landing-card-row">
+          <RouterLink v-for="entry in guides" :key="entry.path" :to="entry.path" class="landing-guide">
+            <span class="landing-guide-icon"><Icon :name="entry.icon" size="md" aria-hidden="true" /></span>
+            <span class="landing-guide-copy">
+              <span>{{ entry.name }}</span>
+              <small>{{ entry.description }}</small>
+            </span>
+            <Icon name="arrowRight" size="sm" class="landing-guide-arrow" aria-hidden="true" />
+          </RouterLink>
+        </div>
       </section>
     </main>
 
     <footer class="landing-footer">
       <span>&copy; {{ currentYear }} {{ siteName }}</span>
-      <nav :aria-label="isChinese ? '页脚导航' : 'Footer navigation'">
+      <nav :aria-label="t('home.setupNav.footer')">
         <RouterLink to="/docs">{{ t('home.viewDocs') }}</RouterLink>
-        <RouterLink to="/about">{{ isChinese ? '关于本站' : 'About' }}</RouterLink>
-        <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer">{{ isChinese ? '扩展文档' : 'More docs' }}</a>
+        <RouterLink to="/about">{{ t('home.setupNav.about') }}</RouterLink>
+        <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer">{{ t('home.setupNav.moreDocs') }}</a>
         <a :href="githubUrl" target="_blank" rel="noopener noreferrer">{{ t('home.viewOnGithub') }}</a>
       </nav>
     </footer>
@@ -183,8 +178,7 @@ import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 
 import PublicSiteAnnouncement from '@/components/common/PublicSiteAnnouncement.vue'
 
-const { t, locale } = useI18n()
-const isChinese = computed(() => locale.value.startsWith('zh'))
+const { t } = useI18n()
 
 const authStore = useAuthStore()
 const appStore = useAppStore()
@@ -224,23 +218,20 @@ const dashboardPath = computed(() => isAdmin.value ? '/admin/dashboard' : '/dash
 const registrationEnabled = computed(() => appStore.cachedPublicSettings?.registration_enabled === true && !appStore.backendModeEnabled)
 const themeLabel = computed(() => t(isDark.value ? 'home.switchToLight' : 'home.switchToDark'))
 
-const providers = computed(() => [
-  { name: 'OpenAI', icon: 'server', tone: 'ink', description: isChinese.value
-    ? '使用 OpenAI 兼容接口，接入 Codex 与支持自定义 API 地址的客户端。'
-    : 'Use the OpenAI-compatible API with Codex and clients that support a custom endpoint.' },
-  { name: 'Anthropic', icon: 'sparkles', tone: 'coral', description: isChinese.value
-    ? '支持 Anthropic Messages 接口，适合 Claude Code 与其他兼容工具。'
-    : 'Use the Anthropic Messages API with Claude Code and other compatible tools.' },
-  { name: 'Google', icon: 'globe', tone: 'blue', description: isChinese.value
-    ? '通过兼容接口接入 Gemini，实际可用模型以本站分组为准。'
-    : 'Connect to Gemini through compatible endpoints. Models depend on your group.' },
-] as const)
+const guideSection = ref<HTMLElement | null>(null)
 
-const features = computed(() => [
-  { icon: 'key', name: isChinese.value ? '统一密钥' : 'One API key', description: isChinese.value ? '在控制台创建密钥，按分组接入模型。' : 'Create a key and access models in your group.' },
-  { icon: 'swap', name: isChinese.value ? '接口兼容' : 'Compatible APIs', description: isChinese.value ? '按客户端选择适合的接口和 Base URL。' : 'Choose the API and base URL for your client.' },
-  { icon: 'chart', name: isChinese.value ? '用量明细' : 'Usage records', description: isChinese.value ? '登录后查询请求记录和额度消耗。' : 'Sign in to review requests and usage.' },
-  { icon: 'book', name: isChinese.value ? '接入文档' : 'Setup guides', description: isChinese.value ? '查找 Claude Code、Codex 与 API 配置示例。' : 'Find Claude Code, Codex, and API configuration examples.' },
+function chooseGuide() {
+  const section = guideSection.value
+  if (!section) return
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  section.scrollIntoView?.({ behavior, block: 'nearest' })
+  section.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true })
+}
+
+const guides = computed(() => [
+  { name: 'Codex', icon: 'server', path: '/docs#codex', description: t('home.setupGuides.codex') },
+  { name: 'Claude Code', icon: 'sparkles', path: '/docs#claude-code-windows', description: t('home.setupGuides.claude') },
+  { name: t('home.setupGuides.api'), icon: 'link', path: '/docs#example', description: t('home.setupGuides.example') },
 ] as const)
 
 // Current year for footer
@@ -287,47 +278,52 @@ onMounted(() => {
   @apply sticky top-0 z-20 border-b border-slate-200/75 bg-gray-50/90 backdrop-blur dark:border-dark-700 dark:bg-dark-900/90;
 }
 .landing-nav { @apply mx-auto flex min-h-16 max-w-[1440px] flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 sm:px-6; }
-.landing-wordmark { @apply flex min-w-0 items-center gap-2.5 text-base font-bold tracking-tight; }
+.landing-wordmark { @apply flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight; }
 .landing-wordmark img { @apply h-9 w-9 shrink-0 rounded-lg object-contain; }
 .landing-wordmark span { @apply truncate; }
-.landing-actions { @apply ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 rounded-xl bg-slate-100/80 p-1 dark:bg-dark-800/80; }
+.landing-actions { @apply flex max-w-full flex-wrap items-center justify-end gap-1 rounded-xl bg-slate-100/80 p-1 dark:bg-dark-800/80; margin-inline-start: auto; }
 .landing-icon { @apply inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-slate-950 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-white; }
-.landing-action-primary { @apply inline-flex min-h-9 shrink-0 items-center rounded-lg bg-primary-500 px-3 text-sm font-semibold text-primary-950 hover:bg-primary-400; }
+.landing-action-primary { @apply inline-flex min-h-9 shrink-0 items-center rounded-lg bg-primary-100 px-3 text-sm font-medium text-primary-900 hover:bg-primary-200 dark:bg-primary-900/40 dark:text-primary-100; }
 .landing-action-secondary { @apply inline-flex min-h-9 shrink-0 items-center rounded-lg px-2.5 text-sm font-semibold text-slate-700 hover:bg-white dark:text-dark-200 dark:hover:bg-dark-700; }
 
-.landing-main { @apply mx-auto w-full max-w-[1320px] flex-1 px-4 sm:px-7; }
-.landing-hero { @apply mx-auto max-w-[52rem] px-2 pb-7 pt-12 text-center sm:pb-9 sm:pt-16; }
-.landing-brand { @apply flex flex-wrap items-center justify-center gap-4 text-[clamp(2rem,7vw,4.5rem)] font-black leading-none tracking-tight sm:gap-6; }
-.landing-brand span { @apply min-w-0 [overflow-wrap:anywhere]; }
-.landing-hero-logo { @apply h-[clamp(4.5rem,12vw,6.5rem)] w-[clamp(4.5rem,12vw,6.5rem)] shrink-0 rounded-[1.2rem] object-contain shadow-lg ring-1 ring-black/5 dark:ring-white/10; }
-.landing-hero h1 { @apply mt-6 text-[clamp(1.4rem,4vw,2.7rem)] font-semibold leading-tight; color: var(--site-title-gold); }
-.landing-hero p { @apply mx-auto mt-3 max-w-xl whitespace-pre-wrap text-sm leading-relaxed text-slate-600 [overflow-wrap:anywhere] dark:text-dark-300 sm:text-base; }
-.landing-hero::after { @apply mx-auto mt-7 block h-px w-20 bg-slate-300 dark:bg-dark-600; content: ''; }
+/* 暖光集中在左上角；内容与操作仍用纸白、灰杉和留白。 */
+.landing-main { @apply mx-auto w-full max-w-6xl flex-1 px-4 sm:px-8; }
+.sage-hero {
+  @apply relative isolate mt-4 overflow-hidden rounded-[2rem] px-4 pb-16 pt-12 text-center sm:mt-7 sm:px-10 sm:pb-24 sm:pt-20;
+  background:
+    linear-gradient(119deg, transparent 12%, rgb(255 255 255 / .46) 31%, transparent 53%),
+    radial-gradient(ellipse at 15% -12%, #f5dfaa 0%, rgb(255 244 213 / .48) 25%, transparent 62%),
+    radial-gradient(ellipse at 97% 110%, #e5efe7 1%, transparent 64%),
+    #fbfcf5;
+}
+.landing-kicker { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium; color: var(--site-sage-heading); background: var(--site-sage-card); }
+.landing-kicker :deep(svg) { color: #926626; }
+.landing-hero h1 { @apply mt-4 text-[clamp(1.85rem,5vw,3.65rem)] font-semibold leading-tight tracking-tight; color: var(--site-sage-ink); max-inline-size: 26ch; margin-inline: auto; text-wrap: balance; overflow-wrap: anywhere; }
+.landing-hero p { @apply mx-auto mt-4 max-w-xl text-sm leading-relaxed sm:text-base; color: var(--site-sage-muted); text-wrap: pretty; overflow-wrap: anywhere; }
+.landing-start-actions { @apply mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-2; }
+.morning-docs { @apply inline-flex min-h-11 items-center justify-center rounded-full px-3 text-sm font-medium underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700; color: var(--site-sage-heading); }
+.sage-cta {
+  @apply inline-flex min-h-12 items-center gap-2.5 rounded-full bg-primary-700 px-4 py-2 text-sm font-semibold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-700 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[.98];
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 5px 13px rgb(50 86 73 / .15);
+}
+.sage-cta:hover { @apply bg-primary-800; }
+.sage-cta-arrow { @apply grid h-6 w-6 place-items-center rounded-full bg-white/15; }
 
-.landing-card-row { @apply flex flex-wrap justify-center gap-3.5 md:gap-4; }
-.landing-provider { @apply flex w-full min-w-0 items-center justify-between gap-3 rounded-3xl border border-slate-200/70 p-4 dark:border-dark-700 sm:p-5; background-color: var(--site-card); box-shadow: var(--site-card-shadow); }
-.landing-provider h2 { @apply text-xl font-bold tracking-tight sm:text-2xl; }
-.landing-provider p { @apply mt-2 text-sm leading-relaxed text-slate-600 dark:text-dark-300; }
-.landing-provider-symbol { @apply grid h-[clamp(3.25rem,9vw,5.25rem)] w-[clamp(3.25rem,9vw,5.25rem)] shrink-0 place-items-center rounded-2xl; }
-.landing-symbol-ink { @apply bg-gray-100 text-gray-800 dark:bg-dark-700 dark:text-dark-100; }
-.landing-symbol-coral { @apply bg-[#fbedeb] text-[#a94640] dark:bg-[#462d2c] dark:text-[#f2a39f]; }
-.landing-symbol-blue { @apply bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300; }
-
-.landing-features { @apply my-10 grid grid-cols-2 gap-3 border-y border-slate-200 py-6 dark:border-dark-700 sm:my-14 sm:gap-4 lg:grid-cols-4; }
-.landing-features article { @apply min-w-0 rounded-2xl border border-slate-200/70 p-3 sm:p-4 dark:border-dark-700; background-color: var(--site-card); box-shadow: var(--site-card-shadow); }
-.landing-feature-symbol { @apply inline-flex rounded-lg bg-primary-50 p-2 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300; }
-.landing-features h2 { @apply mt-2 text-base font-semibold; color: var(--site-title-gold); }
-.landing-features p { @apply mt-1 text-sm leading-relaxed text-slate-600 dark:text-dark-300; }
-.landing-footer { @apply mx-auto flex w-full max-w-[1320px] flex-wrap justify-between gap-4 px-4 pb-7 text-xs text-slate-600 dark:text-dark-300 sm:px-7; }
+.landing-access { @apply relative mx-auto -mt-6 mb-12 max-w-5xl scroll-mt-24 px-3 sm:-mt-8 sm:mb-16 sm:px-7; }
+.landing-card-row { @apply grid gap-2.5 md:grid-cols-3 md:gap-3; }
+.landing-guide {
+  @apply flex min-h-14 min-w-0 items-center gap-3 rounded-[1.5rem] border px-4 py-3 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 motion-safe:hover:-translate-y-0.5;
+  color: var(--site-sage-ink);
+  background: var(--site-sage-card);
+  border-color: var(--site-sage-outline);
+}
+.landing-guide:hover { box-shadow: 0 6px 14px rgb(45 74 62 / .09); }
+.landing-guide-icon { @apply grid h-9 w-9 shrink-0 place-items-center rounded-xl; background: var(--site-sage-surface); color: var(--site-sage-heading); }
+.landing-guide-copy { @apply min-w-0 flex-1 text-sm font-semibold; }
+.landing-guide-copy small { @apply mt-0.5 block text-xs font-normal leading-relaxed; color: var(--site-sage-muted); }
+.landing-guide-arrow { @apply shrink-0; color: var(--site-sage-muted); }
+:global(.dark) .sage-hero { background: radial-gradient(ellipse at 78% 17%, #35483e, transparent 65%), #252c27; }
+.landing-footer { @apply mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-4 border-t border-gray-200/80 px-5 pb-8 pt-5 text-xs text-gray-600 dark:border-dark-700 dark:text-dark-300 sm:px-8; }
 .landing-footer nav { @apply flex flex-wrap gap-x-4 gap-y-2; }
 .landing-footer a:hover { @apply text-primary-700 underline dark:text-primary-300; }
-@media (min-width: 640px) {
-  .landing-provider { width: calc((100% - .875rem) / 2); }
-}
-@media (min-width: 768px) {
-  .landing-provider { width: calc((100% - 1rem) / 2); }
-}
-@media (min-width: 1080px) {
-  .landing-provider { width: calc((100% - 2rem) / 3); }
-}
 </style>

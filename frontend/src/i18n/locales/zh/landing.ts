@@ -5,6 +5,26 @@ export default {
   },
   // Home Page
   home: {
+    setupHero: {
+      eyebrow: '统一 API 接入',
+      title: '连接你常用的 AI 工具',
+      description: '用一个密钥连接 Codex、Claude Code，或直接调用 API。',
+      action: '选择接入方式',
+      docs: '查看接入文档',
+    },
+    setupNav: {
+      main: '主导航',
+      guides: '接入教程',
+      footer: '页脚导航',
+      about: '关于本站',
+      moreDocs: '更多文档',
+    },
+    setupGuides: {
+      codex: '配置 API 地址和密钥',
+      claude: 'Windows 安装与配置',
+      api: '直接调用 API',
+      example: '复制示例并发送请求',
+    },
     viewOnGithub: '在 GitHub 上查看',
     viewDocs: '查看文档',
     docs: '文档',

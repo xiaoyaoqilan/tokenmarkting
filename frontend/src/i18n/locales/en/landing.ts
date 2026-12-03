@@ -5,6 +5,26 @@ export default {
   },
   // Home Page
   home: {
+    setupHero: {
+      eyebrow: 'One API gateway',
+      title: 'Connect the AI tools you use',
+      description: 'Use one key for Codex, Claude Code, or direct API requests.',
+      action: 'Choose a setup guide',
+      docs: 'Read the documentation',
+    },
+    setupNav: {
+      main: 'Main navigation',
+      guides: 'Setup guides',
+      footer: 'Footer navigation',
+      about: 'About',
+      moreDocs: 'More documentation',
+    },
+    setupGuides: {
+      codex: 'Set your API base URL and key',
+      claude: 'Install and configure on Windows',
+      api: 'Direct API access',
+      example: 'Copy and run a request example',
+    },
     viewOnGithub: 'View on GitHub',
     viewDocs: 'View Documentation',
     docs: 'Docs',

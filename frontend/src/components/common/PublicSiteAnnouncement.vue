@@ -15,34 +15,32 @@
   <BaseDialog
     :show="open"
     :title="copy.title"
-    width="wide"
+    width="normal"
     :z-index="115"
     @close="closeForSession"
   >
-    <section class="public-notice-intro">
-      <Icon name="infoCircle" size="md" class="shrink-0 text-primary-700 dark:text-primary-300" aria-hidden="true" />
-      <div>
-        <h4 class="text-sm font-semibold text-primary-900 dark:text-primary-100">{{ copy.introTitle }}</h4>
-        <p class="mt-1 text-sm leading-6 text-primary-900/80 dark:text-primary-100/80">{{ copy.introBody }}</p>
-        <RouterLink to="/docs" class="public-notice-docs" @click="closeForSession">
-          <Icon name="book" size="sm" aria-hidden="true" />
-          {{ copy.docs }}
-          <Icon name="arrowRight" size="sm" aria-hidden="true" />
+    <div class="notice-brief">
+      <section class="notice-brief-feature">
+        <div>
+          <span class="notice-brief-label"><Icon name="infoCircle" size="sm" aria-hidden="true" /> {{ copy.introTitle }}</span>
+          <p class="mt-2 text-sm leading-6">{{ copy.introBody }}</p>
+        </div>
+        <RouterLink to="/docs" class="notice-brief-link" @click="closeForSession">
+          {{ copy.docs }} <Icon name="arrowRight" size="sm" aria-hidden="true" />
         </RouterLink>
-      </div>
-    </section>
+      </section>
 
-    <section class="mt-5 border-t border-gray-200 pt-5 dark:border-dark-700">
-      <h4 class="mb-4 text-base font-semibold text-gray-950 dark:text-white">{{ copy.title }}</h4>
-      <ol class="public-notice-timeline" role="list">
-        <li v-for="notice in notices" :key="notice.id" class="public-notice-item">
-          <div class="rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-dark-700 dark:bg-dark-900">
-            <h5 class="text-sm font-semibold text-gray-900 dark:text-white">{{ notice.title }}</h5>
+      <ol class="notice-brief-list" :aria-label="copy.details">
+        <li v-for="notice in notices" :key="notice.id">
+          <span class="notice-brief-icon"><Icon name="shield" size="sm" aria-hidden="true" /></span>
+          <div class="min-w-0">
+            <p class="notice-brief-category">{{ copy.details }}</p>
+            <h4 class="text-sm font-semibold text-gray-950 dark:text-white">{{ notice.title }}</h4>
             <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-dark-200">{{ notice.body }}</p>
           </div>
         </li>
       </ol>
-    </section>
+    </div>
 
     <template #footer>
       <button type="button" class="btn public-notice-action public-notice-today" @click="closeForToday">{{ copy.dismissToday }}</button>
@@ -67,20 +65,22 @@ const isChinese = computed(() => (locale?.value ?? 'zh-CN').toLowerCase().starts
 
 const copy = computed(() => isChinese.value ? {
   title: '系统公告',
-  introTitle: '通知',
-  introBody: '第一次使用？建议先阅读接入文档，了解如何创建密钥、配置客户端和发送请求。',
+  introTitle: '新用户接入',
+  details: '排查提示',
+  introBody: '如果还没有密钥，请先登录，在控制台的「API 密钥」中新建；再按文档配置你的工具。',
   docs: '查看接入文档',
-  startTitle: '如何开始使用本站',
-  startBody: '登录后，从控制台的「API 密钥」创建专用密钥。请妥善保存，不要把密钥发送到群聊或公开页面。',
+  startTitle: '工具连不上怎么办？',
+  startBody: '先核对接口地址、密钥和账户可用的模型分组。求助时可以贴报错，不要贴完整密钥。',
   dismissToday: '今日关闭',
   close: '关闭公告',
 } : {
   title: 'System announcements',
-  introTitle: 'Notice',
-  introBody: 'New here? Read the setup guide to learn how to create a key, configure a client, and send your first request.',
+  introTitle: 'New users',
+  details: 'Troubleshooting',
+  introBody: 'Sign in to create an API key, then follow the guide for your tool.',
   docs: 'Read the setup guide',
-  startTitle: 'Getting started',
-  startBody: 'Sign in and create a dedicated key from API Keys in the console. Keep the key private and never post it in a group chat or on a public page.',
+  startTitle: 'Tool not connecting?',
+  startBody: 'Check the API base URL, key, and model group. Share the error when asking for help, not the full key.',
   dismissToday: 'Hide for today',
   close: 'Close announcements',
 })
@@ -140,22 +140,37 @@ watch([mounted, () => props.autoOpen], ([ready, autoOpen]) => {
 .public-notice-count {
   @apply pointer-events-none absolute -right-0.5 -top-0.5 flex h-[1rem] min-w-[1rem] items-center justify-center rounded-full border border-white bg-primary-700 px-0.5 text-[10px] font-semibold leading-none text-white dark:border-dark-900 dark:bg-primary-500 dark:text-dark-950;
 }
-.public-notice-intro {
-  @apply flex gap-3 rounded-xl border border-primary-200 bg-primary-50 p-4 dark:border-primary-900 dark:bg-primary-900/20;
+.notice-brief { @apply grid gap-4; }
+:global(html:not(.dark) .notice-brief) {
+  --site-sage-surface: #fff;
+  --site-sage-card: #fff;
 }
-.public-notice-docs {
-  @apply mt-2 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-primary-800 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600 dark:text-primary-200;
+.notice-brief-feature {
+  @apply grid gap-2 rounded-[1.25rem] border px-4 py-3.5;
+  color: var(--site-sage-ink);
+  border-color: var(--site-sage-outline);
+  background: var(--site-sage-surface);
 }
-.public-notice-action { @apply bg-gray-200 text-[#0054cd] hover:bg-gray-300 dark:bg-dark-700 dark:text-[#94c8ff] dark:hover:bg-dark-600; }
-.public-notice-today { @apply text-[#006daa] dark:text-[#89caff]; }
-.public-notice-timeline {
-  @apply ml-1.5 border-l border-primary-200 pl-4 dark:border-primary-800;
+.notice-brief-label {
+  @apply inline-flex items-center gap-1.5 text-xs font-semibold;
+  color: var(--site-sage-heading);
 }
-.public-notice-item {
-  @apply relative pb-3 last:pb-0;
+.notice-brief-link {
+  @apply inline-flex min-h-9 items-center justify-self-start gap-1.5 rounded-full px-2.5 text-xs font-semibold underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600;
+  color: var(--site-sage-heading);
+  background: var(--site-sage-card);
 }
-.public-notice-item::before {
-  @apply absolute -left-[1.3rem] top-4 h-2.5 w-2.5 rounded-full border-2 border-white bg-primary-600 dark:border-dark-800 dark:bg-primary-400;
-  content: '';
+.notice-brief-list { @apply m-0 list-none p-0; }
+.notice-brief-list li {
+  @apply flex gap-3 border-t px-1 py-3;
+  border-color: var(--site-sage-outline);
 }
+.notice-brief-icon {
+  @apply grid h-8 w-8 shrink-0 place-items-center rounded-xl;
+  background: var(--site-sage-surface);
+  color: var(--site-sage-heading);
+}
+.notice-brief-category { @apply mb-0.5 text-xs; color: var(--site-sage-muted); }
+.public-notice-action { @apply bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-dark-700 dark:text-dark-100 dark:hover:bg-dark-600; }
+.public-notice-today { @apply bg-transparent text-gray-700 hover:bg-gray-100 dark:text-dark-200; }
 </style>

@@ -28,7 +28,7 @@ describe('Public site announcements', () => {
     const wrapper = mountNotice()
     expect(wrapper.find('[role=dialog]').exists()).toBe(false)
     await wrapper.get('button[aria-haspopup=dialog]').trigger('click')
-    expect(wrapper.get('[role=dialog]').text()).toContain('如何开始使用本站')
+    expect(wrapper.get('[role=dialog]').text()).toContain('工具连不上怎么办？')
     expect(wrapper.findComponent(RouterLinkStub).props('to')).toBe('/docs')
     expect(wrapper.get('[role=dialog]').text()).not.toContain('Telegram')
     expect(wrapper.get('[role=dialog]').text()).not.toContain('售后')

@@ -8,22 +8,40 @@
   }
 
   :root {
-    --site-warm-wash: radial-gradient(ellipse at 25% 21%, rgb(255 224 183 / .39), transparent 55%),
-      radial-gradient(ellipse at 82% 29%, rgb(255 238 213 / .32), transparent 53%);
+    --site-warm-wash: radial-gradient(ellipse at 70% 12%, rgb(217 232 224 / .22), transparent 57%);
+    --site-daylight-panel: radial-gradient(ellipse at 13% -32%, rgb(246 220 163 / .56), transparent 57%),
+      radial-gradient(ellipse at 100% 103%, rgb(219 234 223 / .82), transparent 62%), #fafbf5;
+    --site-daylight-canvas: radial-gradient(ellipse 54rem 31rem at 33% -9rem, rgb(248 231 195 / .31), transparent 70%),
+      radial-gradient(ellipse 51rem 29rem at 100% 5%, rgb(224 237 229 / .27), transparent 70%);
+    --site-sage-surface: #eaf1ed;
+    --site-sage-card: #fffefa;
+    --site-sage-outline: #dfe7e1;
+    --site-sage-ink: #263932;
+    --site-sage-muted: #576861;
+    --site-sage-heading: #386457;
     --site-card: rgb(255 255 255 / .94);
-    --site-card-shadow: 0 5px 18px rgb(112 75 39 / .07), inset 0 1px 0 rgb(255 255 255 / .94);
-    --site-auth-band: linear-gradient(116deg, #fff8ee 0%, #ffecd4 100%);
-    --site-auth-submit: #f2a68f;
-    --site-auth-submit-hover: #f7b49e;
+    --site-card-shadow: 0 3px 14px rgb(55 71 62 / .055), inset 0 1px 0 rgb(255 255 255 / .94);
+    --site-auth-band: linear-gradient(116deg, #f8f8f3 0%, #e9efeb 100%);
+    --site-auth-submit: #386457;
+    --site-auth-submit-hover: #2c5145;
     --site-title-gold: #95572c;
   }
 
   :root.dark {
-    --site-warm-wash: radial-gradient(ellipse at 20% 20%, rgb(96 74 44 / .30), transparent 55%),
-      radial-gradient(ellipse at 82% 29%, rgb(88 60 34 / .24), transparent 52%);
+    --site-warm-wash: radial-gradient(ellipse at 76% 12%, rgb(67 91 79 / .23), transparent 59%);
+    --site-daylight-panel: radial-gradient(ellipse at 14% -20%, rgb(156 115 57 / .24), transparent 62%),
+      radial-gradient(ellipse at 100% 100%, rgb(88 122 103 / .30), transparent 68%), #282f29;
+    --site-daylight-canvas: radial-gradient(ellipse 48rem 25rem at 40% -9rem, rgb(104 99 65 / .16), transparent 72%),
+      radial-gradient(ellipse 43rem 23rem at 100% 0%, rgb(73 99 84 / .16), transparent 72%);
+    --site-sage-surface: #2e3c35;
+    --site-sage-card: #242c27;
+    --site-sage-outline: #42534a;
+    --site-sage-ink: #ecf0eb;
+    --site-sage-muted: #c1cdc4;
+    --site-sage-heading: #b2d0be;
     --site-card: rgb(255 255 255 / .08);
     --site-card-shadow: 0 8px 24px rgb(0 0 0 / .22), inset 0 1px 0 rgb(255 255 255 / .06);
-    --site-auth-band: linear-gradient(116deg, #382a22 0%, #49372a 100%);
+    --site-auth-band: linear-gradient(116deg, #2b302a 0%, #34443a 100%);
     --site-title-gold: #e1b481;
   }
 
@@ -100,9 +118,8 @@
   }
 
   .btn-primary {
-    @apply bg-primary-500 text-primary-950 shadow-md shadow-primary-500/25;
-    @apply hover:bg-primary-400 hover:shadow-lg hover:shadow-primary-500/30;
-    @apply dark:shadow-primary-500/20;
+    @apply border border-primary-200 bg-primary-100 text-primary-900 hover:bg-primary-200;
+    @apply dark:border-primary-800 dark:bg-primary-900 dark:text-primary-100 dark:hover:bg-primary-800;
   }
 
   .btn-secondary {
@@ -409,7 +426,7 @@
   /* ============ 模态框 ============ */
   .modal-overlay {
     @apply fixed inset-0 z-50;
-    @apply bg-black/50 backdrop-blur-sm;
+    @apply bg-gray-900/35 dark:bg-black/55;
     @apply flex items-center justify-center p-2 sm:p-4;
   }
 

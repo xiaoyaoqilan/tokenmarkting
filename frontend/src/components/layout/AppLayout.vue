@@ -121,7 +121,7 @@ defineExpose({ replayTour })
 </script>
 
 <style scoped>
-.console-shell { background-image: var(--site-warm-wash); }
+.console-shell { background-image: var(--site-daylight-canvas); }
 .console-content {
   position: relative;
   width: 100%;
@@ -129,7 +129,10 @@ defineExpose({ replayTour })
   padding: 0.75rem 0.625rem calc(5.75rem + env(safe-area-inset-bottom, 0px));
 }
 .console-dock {
-  @apply fixed z-30 flex items-center gap-1 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-lg dark:border-dark-700 dark:bg-dark-900;
+  @apply fixed z-30 flex items-center gap-1 rounded-[1.25rem] border p-1.5;
+  border-color: var(--site-sage-outline);
+  background-color: var(--site-sage-card);
+  box-shadow: var(--site-card-shadow);
   left: 50%;
   bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);

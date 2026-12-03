@@ -2,8 +2,16 @@
   <AppLayout>
     <div
       data-testid="profile-shell"
-      class="mx-auto max-w-[950px] space-y-6"
+      class="peach-profile mx-auto max-w-[1080px]"
     >
+      <header class="peach-profile-heading">
+        <div>
+          <span class="peach-profile-kicker">SUB2API · ACCOUNT</span>
+          <h1>{{ t('nav.profile') }}</h1>
+        </div>
+      </header>
+      <div class="peach-profile-grid">
+        <div class="space-y-4">
       <ProfileInfoCard
         :user="user"
         :linuxdo-enabled="linuxdoOAuthEnabled"
@@ -32,6 +40,8 @@
         </div>
       </div>
 
+        </div>
+        <div class="space-y-4">
       <ProfilePasswordForm />
 
       <ProfileBalanceNotifyCard
@@ -45,6 +55,8 @@
 
       <ProfileTotpCard />
       <ProfilePasskeyCard :enabled="passkeyEnabled" />
+        </div>
+      </div>
     </div>
   </AppLayout>
 </template>
@@ -113,3 +125,13 @@ onMounted(async () => {
   await Promise.all([profileRefresh, settingsLoad])
 })
 </script>
+
+<style scoped>
+.peach-profile-heading { @apply mb-5 flex items-center rounded-[1.6rem] px-5 py-4 sm:px-6; background: var(--site-sage-surface); color: var(--site-sage-ink); }
+.peach-profile-heading h1 { @apply mt-1 text-2xl font-semibold tracking-tight; }
+.peach-profile-kicker { @apply text-[11px] font-medium tracking-[0.08em]; color: var(--site-sage-muted); }
+.peach-profile-grid { @apply grid min-w-0 items-start gap-4; }
+.peach-profile-grid > div { min-width: 0; }
+.peach-profile :deep(.card) { border-radius: 1.35rem; box-shadow: 0 4px 16px rgb(55 71 62 / .05); }
+@media (min-width: 1100px) { .peach-profile-grid { grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr); } }
+</style>

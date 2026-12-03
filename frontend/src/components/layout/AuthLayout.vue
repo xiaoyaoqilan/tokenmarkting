@@ -95,7 +95,7 @@ onMounted(() => {
 <style scoped>
 .auth-shell {
   @apply min-h-screen bg-slate-50 text-slate-950 dark:bg-dark-950 dark:text-white;
-  background-image: var(--site-warm-wash);
+  background-image: var(--site-daylight-canvas);
 }
 .auth-topbar {
   @apply sticky top-0 z-20 border-b border-slate-200/80 bg-gray-50/90 backdrop-blur dark:border-dark-700 dark:bg-dark-900/90;
@@ -115,7 +115,7 @@ onMounted(() => {
 .auth-switch-band {
   @apply relative hidden min-h-[270px] items-center overflow-hidden rounded-[1.35rem] border border-primary-200/90 text-gray-950 dark:border-dark-700 dark:text-white;
   grid-area: 1 / 1;
-  background: var(--site-auth-band);
+  background: var(--site-daylight-panel);
 }
 .auth-switch-band::after {
   position: absolute;
@@ -124,9 +124,9 @@ onMounted(() => {
   width: 34rem;
   height: 34rem;
   content: '';
-  border: 1px solid rgb(221 151 86 / .17);
+  border: 1px solid rgb(108 152 133 / .17);
   border-radius: 50%;
-  box-shadow: 0 0 0 32px rgb(221 151 86 / .07), 0 0 0 64px rgb(221 151 86 / .03);
+  box-shadow: 0 0 0 32px rgb(108 152 133 / .07), 0 0 0 64px rgb(108 152 133 / .03);
   pointer-events: none;
 }
 .auth-switch-content {
@@ -140,14 +140,13 @@ onMounted(() => {
   @apply mt-1 inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary-300 bg-white/70 px-4 text-sm font-semibold text-primary-800 transition-colors hover:bg-white dark:border-primary-800 dark:bg-dark-900/40 dark:text-primary-200 dark:hover:bg-dark-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-200;
 }
 .auth-form-panel {
-  @apply relative z-10 w-full max-w-md justify-self-center rounded-2xl border border-slate-200 bg-white p-5 shadow-lg dark:border-dark-700 dark:bg-dark-900 sm:p-8;
+  @apply relative z-10 w-full max-w-md justify-self-center rounded-[1.75rem] border border-slate-200 bg-white p-5 dark:border-dark-700 dark:bg-dark-900 sm:p-8;
   box-shadow: var(--site-card-shadow);
   grid-area: 1 / 1;
 }
-.auth-form-panel :deep(h2) { color: #a0543e; }
-.auth-form-panel :deep(.btn-primary) { background: var(--site-auth-submit); color: #301916; }
+.auth-form-panel :deep(h2) { color: var(--site-sage-heading); }
+.auth-form-panel :deep(.btn-primary) { background: var(--site-auth-submit); color: #fff; }
 .auth-form-panel :deep(.btn-primary:hover:not(:disabled)) { background: var(--site-auth-submit-hover); }
-:global(.dark) .auth-form-panel :deep(h2) { color: #f2a39f; }
 .auth-form-brand { @apply mb-5 flex items-center gap-3 border-b border-slate-100 pb-5 dark:border-dark-700; }
 .auth-form-brand .auth-mark { @apply h-10 w-10; }
 .auth-mobile-tabs { @apply mb-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-dark-800; }
